@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Lock files
+yarn.lock
+pnpm-lock.yaml
+bun.lock*
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
