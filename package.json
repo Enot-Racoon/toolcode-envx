@@ -52,11 +52,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/enot-racoon/envx.git"
+    "url": "https://github.com/Enot-Racoon/envx.git"
   },
-  "homepage": "https://github.com/enot-racoon/envx#readme",
+  "homepage": "https://github.com/Enot-Racoon/envx#readme",
   "bugs": {
-    "url": "https://github.com/enot-racoon/envx/issues"
+    "url": "https://github.com/Enot-Racoon/envx/issues"
   },
   "engines": {
     "node": ">=18.0.0"
