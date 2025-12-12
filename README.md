@@ -1,11 +1,11 @@
-# envx
+# @tooljs/envx
 
-[![npm version](https://img.shields.io/npm/v/envx.svg)](https://www.npmjs.com/package/envx)
+[![npm version](https://img.shields.io/npm/v/@tooljs/envx.svg)](https://www.npmjs.com/package/@tooljs/envx)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3+-blue.svg)](https://www.typescriptlang.org/)
 
-**envx** is a modern, type-safe configuration library for Node.js and TypeScript applications. It combines the power of **Zod** schema validation with the flexibility of object-based configuration files (JSON, YAML, TOML) and environment variable expansion.
+**@tooljs/envx** is a modern, type-safe configuration library for Node.js and TypeScript applications. It combines the power of **Zod** schema validation with the flexibility of object-based configuration files (JSON, YAML, TOML) and environment variable expansion.
 
 ## Features
 
@@ -19,7 +19,7 @@
 ## Installation
 
 ```bash
-npm install envx zod
+npm install @tooljs/envx zod
 ```
 
 For YAML support:
@@ -46,7 +46,7 @@ npm install @iarna/toml
 ```typescript
 // config.ts
 import { z } from 'zod';
-import { loadConfig } from 'envx';
+import { loadConfig } from '@tooljs/envx';
 
 const ConfigSchema = z.object({
   server: z.object({
@@ -74,7 +74,7 @@ console.log(config.server.port); // TypeScript knows this is a number
 For cases where you need synchronous loading:
 
 ```typescript
-import { loadConfigSync } from 'envx';
+import { loadConfigSync } from '@tooljs/envx';
 
 const config = loadConfigSync({
   schema: ConfigSchema,
@@ -134,7 +134,7 @@ Use `watchConfig` to react to file changes.
 **Note:** `envx` updates the configuration object, but it is up to your application logic to apply those changes (e.g., reconnecting a database or restarting a server listener).
 
 ```typescript
-import { watchConfig } from 'envx';
+import { watchConfig } from '@tooljs/envx';
 
 const handle = watchConfig({
   schema: ConfigSchema,
@@ -293,7 +293,7 @@ const ConfigSchema = z.object({
 `envx` throws `ConfigError` for validation failures and file issues. Always wrap config loading in try-catch:
 
 ```typescript
-import { loadConfig, ConfigError } from 'envx';
+import { loadConfig, ConfigError } from '@tooljs/envx';
 
 try {
   const config = await loadConfig({
@@ -334,7 +334,7 @@ If `${VAR}` patterns aren't being replaced:
 import dotenv from 'dotenv';
 dotenv.config(); // Load .env files first
 
-import { loadConfig } from 'envx';
+import { loadConfig } from '@tooljs/envx';
 const config = await loadConfig({ schema, files: ['env.json'] });
 ```
 
@@ -385,7 +385,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ```bash
 # Clone the repository
-git clone https://github.com/Enot-Racoon/envx.git
+git clone https://github.com/Enot-Racoon/tooljs-envx.git
 cd envx
 
 # Install dependencies

@@ -1,5 +1,5 @@
 {
-  "name": "envx",
+  "name": "@tooljs/envx",
   "version": "0.1.0",
   "description": "Type-safe config loader with Zod, hot-reload and deep-merge",
   "main": "dist/src/index.js",
@@ -52,11 +52,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Enot-Racoon/envx.git"
+    "url": "https://github.com/Enot-Racoon/tooljs-envx.git"
   },
-  "homepage": "https://github.com/Enot-Racoon/envx#readme",
+  "homepage": "https://github.com/Enot-Racoon/tooljs-envx#readme",
   "bugs": {
-    "url": "https://github.com/Enot-Racoon/envx/issues"
+    "url": "https://github.com/Enot-Racoon/tooljs-envx/issues"
   },
   "engines": {
     "node": ">=18.0.0"
