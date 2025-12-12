@@ -26,7 +26,7 @@
     "envx": "./dist/src/cli/index.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "test": "tsx --test tests/*.test.ts",
     "demo": "tsx examples/demo.ts",
     "prepublishOnly": "npm run build",
