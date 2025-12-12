@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+import { Command } from 'commander';
+import fs from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+import colors from 'picocolors';
+import { parseFile } from '../lib/parser.js';
+import { mergeConfigs, redactSecrets, flattenToEnv } from '../lib/utils.js';
+import { expandConfig } from '../lib/expander.js';
+
+// We can't strictly validate with Zod in the generic CLI without requiring the user's compiled schema.
+// So the CLI focuses on: Parsing check, Merge check, Expansion check.
+
+const program = new Command();
+
+program
+  .name('envx')
+  .description('CLI tool for envx configuration management')
+  .version('1.0.0');
+
+program
+  .command('validate')
+  .description('Check if config files are parseable and display merged structure')
+  .option('-f, --files <files...>', 'List of files to check', ['env.json', 'env.yaml'])
+  .action((options) => {
+    console.log(colors.cyan('Validating configuration...'));
+    try {
+      const configs = [];
+      for (const file of options.files) {
+        const filePath = path.resolve(process.cwd(), file);
+        if (fs.existsSync(filePath)) {
+          console.log(`Loading ${colors.green(file)}...`);
+          const content = fs.readFileSync(filePath, 'utf-8');
+          configs.push(parseFile(filePath, content));
+        } else {
+          console.log(colors.yellow(`Skipped ${file} (not found)`));
+        }
+      }
+
+      if (configs.length === 0) {
+        console.error(colors.red('No configuration files found.'));
+        process.exit(1);
+      }
+
+      console.log(colors.green('✔ Syntax check passed. (JSON/YAML valid)'));
+    } catch (e: any) {
+      console.error(colors.red('✖ Parsing error:'));
+      console.error(e.message);
+      process.exit(1);
+    }
+  });
+
+program
+  .command('print')
+  .description('Print the final merged and expanded configuration')
+  .option('-f, --files <files...>', 'List of files', ['env.json', 'env.yaml'])
+  .option('--show-secrets', 'Do not redact secrets', false)
+  .option('--format <type>', 'Output format (json, env)', 'json')
+  .action((options) => {
+    try {
+      const configs = [];
+      for (const file of options.files) {
+        const filePath = path.resolve(process.cwd(), file);
+        if (fs.existsSync(filePath)) {
+          const content = fs.readFileSync(filePath, 'utf-8');
+          configs.push(parseFile(filePath, content));
+        }
+      }
+
+      const merged = mergeConfigs(configs);
+      const expanded = expandConfig(merged);
+      const configToPrint = options.showSecrets ? expanded : redactSecrets(expanded);
+
+      if (options.format === 'env') {
+        const flat = flattenToEnv(configToPrint);
+        for (const [key, value] of Object.entries(flat)) {
+          // Robust .env formatting:
+          // If value contains spaces, quotes, or #, we wrap it in JSON.stringify
+          // which adds quotes and escapes internal quotes safely.
+          // e.g. value=`foo "bar"` -> `"foo \"bar\""`
+          const needsQuotes = /[\s"'#]/.test(value);
+          const safeValue = needsQuotes ? JSON.stringify(value) : value;
+          console.log(`${key}=${safeValue}`);
+        }
+      } else {
+        console.log(JSON.stringify(configToPrint, null, 2));
+      }
+    } catch (e: any) {
+      console.error(colors.red(e.message));
+      process.exit(1);
+    }
+  });
+
+program.parse();

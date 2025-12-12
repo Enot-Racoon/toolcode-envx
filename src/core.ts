@@ -1,0 +1,120 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+import { z } from 'zod';
+import dotenv from 'dotenv';
+import { EnvXOptions, ConfigError } from './types.js';
+import { parseFile } from './lib/parser.js';
+import { expandConfig } from './lib/expander.js';
+import { mergeConfigs, flattenToEnv, formatZodError } from './lib/utils.js';
+
+// Load .env files initially to ensure process.env is populated for expansion
+dotenv.config();
+
+export class ConfigCore<T extends z.ZodTypeAny> {
+  private options: EnvXOptions<T>;
+
+  constructor(options: EnvXOptions<T>) {
+    this.options = {
+      files: ['env.json', 'env.yaml', 'env.yml', 'env.toml'],
+      expandEnv: true,
+      required: false,
+      processEnv: { enabled: false, flattenStrategy: 'UPPER_SNAKE_CASE', stringifyObjects: true },
+      ...options,
+    };
+  }
+
+  public loadSync(): z.infer<T> {
+    const rawConfigs = this.loadRawConfigsSync();
+    return this.processConfigs(rawConfigs);
+  }
+
+  public async load(): Promise<z.infer<T>> {
+    const rawConfigs = await this.loadRawConfigsAsync();
+    return this.processConfigs(rawConfigs);
+  }
+
+  private processConfigs(rawConfigs: Record<string, any>[]): z.infer<T> {
+    // 1. Deep Merge
+    let merged = mergeConfigs(rawConfigs);
+
+    // 2. Expand Env Vars
+    if (this.options.expandEnv) {
+      merged = expandConfig(merged);
+    }
+
+    // 3. Validate with Zod
+    const result = this.options.schema.safeParse(merged);
+
+    if (!result.success) {
+      // Use the new formatter for clean error messages
+      const formattedError = formatZodError(result.error);
+      throw new ConfigError(formattedError);
+    }
+
+    const validConfig = result.data;
+
+    // 4. Merge back to process.env if requested
+    if (this.options.processEnv?.enabled) {
+      this.mergeToProcessEnv(validConfig);
+    }
+
+    return validConfig;
+  }
+
+  private loadRawConfigsSync(): Record<string, any>[] {
+    const foundConfigs: Record<string, any>[] = [];
+    let fileFound = false;
+
+    for (const file of this.options.files || []) {
+      const filePath = path.resolve(process.cwd(), file);
+      if (fs.existsSync(filePath)) {
+        fileFound = true;
+        const content = fs.readFileSync(filePath, 'utf-8');
+        foundConfigs.push(parseFile(filePath, content));
+      }
+    }
+
+    if (this.options.required && !fileFound) {
+      throw new ConfigError('No configuration files found.');
+    }
+
+    return foundConfigs;
+  }
+
+  private async loadRawConfigsAsync(): Promise<Record<string, any>[]> {
+    const foundConfigs: Record<string, any>[] = [];
+    let fileFound = false;
+
+    for (const file of this.options.files || []) {
+      const filePath = path.resolve(process.cwd(), file);
+      try {
+        await fs.promises.access(filePath);
+        fileFound = true;
+        const content = await fs.promises.readFile(filePath, 'utf-8');
+        foundConfigs.push(parseFile(filePath, content));
+      } catch (e) {
+        // File doesn't exist, skip
+      }
+    }
+
+    if (this.options.required && !fileFound) {
+      throw new ConfigError('No configuration files found.');
+    }
+
+    return foundConfigs;
+  }
+
+  private mergeToProcessEnv(config: any) {
+    const flat = flattenToEnv(
+      config,
+      '',
+      this.options.processEnv?.stringifyObjects
+    );
+    for (const [key, value] of Object.entries(flat)) {
+      if (process.env[key] === undefined) {
+        process.env[key] = value;
+      }
+    }
+  }
+}

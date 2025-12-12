@@ -1,0 +1,44 @@
+{
+  "name": "envx",
+  "version": "1.0.0",
+  "description": "Type-safe config loader with Zod, hot-reload and deep-merge",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "bin": {
+    "envx": "./dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsx --test tests/**/*.test.ts",
+    "demo": "tsx examples/demo.ts"
+  },
+  "keywords": [
+    "config",
+    "zod",
+    "env",
+    "loader",
+    "typescript"
+  ],
+  "author": "",
+  "license": "MIT",
+  "peerDependencies": {
+    "zod": "^3.0.0"
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0",
+    "commander": "^12.0.0",
+    "deepmerge": "^4.3.1",
+    "dotenv": "^16.4.5",
+    "js-yaml": "^4.1.0",
+    "@iarna/toml": "^2.2.5",
+    "picocolors": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.11.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0",
+    "zod": "^3.22.0"
+  }
+}
