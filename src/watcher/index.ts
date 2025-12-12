@@ -9,18 +9,16 @@ import colors from 'picocolors';
 /**
  * Internal implementation of watchConfig.
  * Sets up a file watcher using chokidar and handles configuration reloads.
- * 
+ *
  * @template T - The Zod schema type
  * @param options - Watch options with callbacks
  * @returns Handle to control the watcher
  */
-export function watchConfig<T extends z.ZodTypeAny>(
-  options: WatchOptions<T>
-): WatchHandle {
+export function watchConfig<T extends z.ZodTypeAny>(options: WatchOptions<T>): WatchHandle {
   const core = new ConfigCore(options);
-  
+
   // Resolve absolute paths for chokidar
-  const filesToWatch = (options.files || ['env.json', 'env.yaml']).map(f => 
+  const filesToWatch = (options.files || ['env.json', 'env.yaml']).map((f) =>
     path.resolve(process.cwd(), f)
   );
 
@@ -28,13 +26,11 @@ export function watchConfig<T extends z.ZodTypeAny>(
     ignoreInitial: true,
     awaitWriteFinish: {
       stabilityThreshold: 300,
-      pollInterval: 100
-    }
+      pollInterval: 100,
+    },
   });
 
   watcher.on('all', async (_event, _filePath) => {
-    // console.log(colors.dim(`[envx] Config change detected: ${_event} ${path.basename(_filePath)}`));
-    
     try {
       // Reload logic is essentially re-running the core load
       const newConfig = await core.load();
@@ -53,6 +49,6 @@ export function watchConfig<T extends z.ZodTypeAny>(
   return {
     dispose: async () => {
       await watcher.close();
-    }
+    },
   };
 }

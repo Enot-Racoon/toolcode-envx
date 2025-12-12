@@ -23,16 +23,19 @@ npm install envx zod
 ```
 
 For YAML support:
+
 ```bash
 npm install js-yaml
 ```
 
 For TOML support:
+
 ```bash
 npm install @iarna/toml
 ```
 
 **Requirements:**
+
 - Node.js >= 18.0.0
 - TypeScript >= 5.3 (optional, but recommended)
 
@@ -96,6 +99,7 @@ const config = loadConfigSync({
 ### 4. Using different file formats
 
 **YAML (env.yaml):**
+
 ```yaml
 server:
   host: "0.0.0.0"
@@ -106,6 +110,7 @@ database:
 ```
 
 **TOML (env.toml):**
+
 ```toml
 [server]
 host = "0.0.0.0"
@@ -114,6 +119,12 @@ port = 3000
 [database]
 url = "postgres://localhost:5432/mydb"
 password = "${DB_PASSWORD:-secret}"
+```
+
+**Note:** For TOML support, install `@iarna/toml`:
+
+```bash
+npm install @iarna/toml
 ```
 
 ## Hot Reloading
@@ -208,6 +219,7 @@ Loads configuration synchronously. Use when you can't use async/await.
 Watches configuration files for changes and triggers callbacks on updates.
 
 **Options:**
+
 - `schema`: Zod schema for validation
 - `files`: Array of file paths to load (order matters for merging)
 - `required`: Throw error if no files found (default: `false`)
@@ -276,6 +288,89 @@ const ConfigSchema = z.object({
 });
 ```
 
+## Error Handling
+
+`envx` throws `ConfigError` for validation failures and file issues. Always wrap config loading in try-catch:
+
+```typescript
+import { loadConfig, ConfigError } from 'envx';
+
+try {
+  const config = await loadConfig({
+    schema: ConfigSchema,
+    files: ['env.json']
+  });
+} catch (error) {
+  if (error instanceof ConfigError) {
+    console.error('Configuration error:', error.message);
+    // Handle config-specific errors
+  } else {
+    console.error('Unexpected error:', error);
+  }
+  process.exit(1);
+}
+```
+
+### Common Errors
+
+- **`Configuration Validation Failed`**: Your config doesn't match the Zod schema. Check the error message for specific field issues.
+- **`No configuration files found`**: No files were found and `required: true` was set.
+- **`Failed to parse <file>`**: Syntax error in JSON/YAML/TOML file.
+- **`Configuration file <file> is too large`**: File exceeds 10MB limit.
+- **`Too many variable expansions`**: Possible ReDoS attack or circular reference in variable expansion.
+
+## Troubleshooting
+
+### Environment variables not expanding
+
+If `${VAR}` patterns aren't being replaced:
+
+1. Ensure `expandEnv: true` (default) is set
+2. Check that the variable exists in `process.env`
+3. Verify variable name uses only alphanumeric characters and underscores
+4. For `.env` files, call `dotenv.config()` before loading config:
+
+```typescript
+import dotenv from 'dotenv';
+dotenv.config(); // Load .env files first
+
+import { loadConfig } from 'envx';
+const config = await loadConfig({ schema, files: ['env.json'] });
+```
+
+### TypeScript types not inferred correctly
+
+Make sure your Zod schema is properly typed:
+
+```typescript
+// ✅ Good - types are inferred
+const schema = z.object({
+  port: z.number()
+});
+type Config = z.infer<typeof schema>; // { port: number }
+
+// ❌ Bad - types are too loose
+const schema: z.ZodTypeAny = z.object({
+  port: z.number()
+});
+```
+
+### Hot reload not working
+
+- Ensure files are being watched (check file paths)
+- Verify file changes are saved completely (watcher waits 300ms for stability)
+- Check that validation passes after changes (invalid configs won't trigger `onUpdate`)
+
+### Files not merging correctly
+
+Remember: later files override earlier ones with deep merging:
+
+```typescript
+// base.json: { server: { port: 3000, host: 'localhost' } }
+// local.json: { server: { port: 8080 } }
+// Result: { server: { port: 8080, host: 'localhost' } }
+```
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
@@ -290,7 +385,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/envx.git
+git clone https://github.com/enot-racoon/envx.git
 cd envx
 
 # Install dependencies

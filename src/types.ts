@@ -37,7 +37,7 @@ export interface EnvXOptions<T extends z.ZodTypeAny> {
      * Prefix for keys when flattening.
      * e.g. { server: { port: 3000 } } -> SERVER_PORT=3000
      */
-    flattenStrategy?: 'UPPER_SNAKE_CASE'; 
+    flattenStrategy?: 'UPPER_SNAKE_CASE';
     /**
      * Convert non-primitive values to JSON strings.
      * Default: true
@@ -66,7 +66,10 @@ export interface WatchOptions<T extends z.ZodTypeAny> extends EnvXOptions<T> {
 }
 
 export class ConfigError extends Error {
-  constructor(message: string, public cause?: unknown) {
+  constructor(
+    message: string,
+    public cause?: unknown
+  ) {
     super(message);
     this.name = 'ConfigError';
   }

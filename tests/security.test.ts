@@ -9,10 +9,10 @@ describe('Security', () => {
       // Regex already prevents matching invalid variable names
       // So these won't be expanded, but also won't throw errors
       const result = expandConfig({
-        value1: '${VAR-NAME}',      // hyphen - won't match regex
-        value2: '${VAR.NAME}',      // dot - won't match regex
-        value3: '${VAR NAME}',      // space - won't match regex
-        value4: '${VAR/NAME}',      // slash - won't match regex
+        value1: '${VAR-NAME}', // hyphen - won't match regex
+        value2: '${VAR.NAME}', // dot - won't match regex
+        value3: '${VAR NAME}', // space - won't match regex
+        value4: '${VAR/NAME}', // slash - won't match regex
       });
 
       // These should remain unchanged because regex doesn't match them
@@ -80,4 +80,3 @@ describe('Security', () => {
     });
   });
 });
-

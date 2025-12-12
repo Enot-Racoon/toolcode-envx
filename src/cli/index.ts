@@ -38,10 +38,7 @@ const version = packageJson.version || '0.0.0';
 
 const program = new Command();
 
-program
-  .name('envx')
-  .description('CLI tool for envx configuration management')
-  .version(version);
+program.name('envx').description('CLI tool for envx configuration management').version(version);
 
 program
   .command('validate')

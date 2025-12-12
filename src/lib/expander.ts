@@ -51,13 +51,34 @@ function isValidVarName(varName: string): boolean {
 }
 
 function expandString(text: string, env: Record<string, string | undefined>): string {
+  // Limit string length to prevent ReDoS attacks
+  const MAX_STRING_LENGTH = 10 * 1024 * 1024; // 10MB
+  if (text.length > MAX_STRING_LENGTH) {
+    throw new Error(`String too long for expansion (max ${MAX_STRING_LENGTH} characters)`);
+  }
+
+  // Limit number of replacements to prevent ReDoS
+  const MAX_REPLACEMENTS = 1000;
+  let replacementCount = 0;
+
   // Regex for ${VAR} or ${VAR:-default}
+  // Using a more specific pattern to prevent ReDoS
   const regex = /\$\{([a-zA-Z0-9_]+)(?::-([^}]*))?\}/g;
 
   return text.replace(regex, (_, varName, defaultValue) => {
+    // Prevent excessive replacements
+    if (replacementCount >= MAX_REPLACEMENTS) {
+      throw new Error(
+        `Too many variable expansions (max ${MAX_REPLACEMENTS}). Possible ReDoS attack.`
+      );
+    }
+    replacementCount++;
+
     // Validate variable name to prevent injection
     if (!isValidVarName(varName)) {
-      throw new Error(`Invalid environment variable name: ${varName}. Only alphanumeric characters and underscores are allowed.`);
+      throw new Error(
+        `Invalid environment variable name: ${varName}. Only alphanumeric characters and underscores are allowed.`
+      );
     }
 
     const value = env[varName];

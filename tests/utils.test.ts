@@ -9,20 +9,20 @@ describe('Utils', () => {
       const input = {
         server: {
           port: 3000,
-          host: 'localhost'
+          host: 'localhost',
         },
         db: {
           options: {
-            ssl: true
-          }
+            ssl: true,
+          },
         },
-        tags: ['api', 'v1']
+        tags: ['api', 'v1'],
       };
       const expected = {
         SERVER_PORT: '3000',
         SERVER_HOST: 'localhost',
         DB_OPTIONS_SSL: 'true',
-        TAGS: '["api","v1"]'
+        TAGS: '["api","v1"]',
       };
       const result = flattenToEnv(input);
       assert.deepStrictEqual(result, expected);
@@ -39,16 +39,16 @@ describe('Utils', () => {
     it('should redact keys containing sensitive keywords', () => {
       const input = {
         server: { port: 3000 },
-        database: { 
-          password: 'my-secret-pw', 
-          url: 'http://user:pass@localhost' 
+        database: {
+          password: 'my-secret-pw',
+          url: 'http://user:pass@localhost',
         },
         apiKey: '12345-abcdef',
         nested: {
           clientSecret: 'hidden-value',
-          authToken: 'token-value'
+          authToken: 'token-value',
         },
-        publicData: 'visible'
+        publicData: 'visible',
       };
 
       const result = redactSecrets(input);
@@ -63,7 +63,7 @@ describe('Utils', () => {
 
     it('should handle arrays correctly', () => {
       const input = {
-        tokens: [{ key: 'secret1' }, { key: 'secret2' }]
+        tokens: [{ key: 'secret1' }, { key: 'secret2' }],
       };
       const result = redactSecrets(input);
       assert.strictEqual(result.tokens[0].key, '***** (redacted)');
@@ -75,11 +75,11 @@ describe('Utils', () => {
     it('should format Zod errors into a readable string', () => {
       const schema = z.object({
         name: z.string(),
-        age: z.number()
+        age: z.number(),
       });
-      
+
       const result = schema.safeParse({ name: 123 }); // Invalid type and missing age
-      
+
       if (!result.success) {
         const message = formatZodError(result.error);
         assert.ok(message.includes('Configuration Validation Failed'));

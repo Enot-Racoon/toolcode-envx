@@ -5,7 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
-function runCLI(command: string[], cwd: string): Promise<{ code: number | null; stdout: string; stderr: string }> {
+function runCLI(
+  command: string[],
+  cwd: string
+): Promise<{ code: number | null; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
     const cliPath = path.resolve(process.cwd(), 'dist/src/cli/index.js');
     const proc = spawn('node', [cliPath, ...command], {
@@ -67,7 +70,11 @@ describe('CLI', () => {
 
       const result = await runCLI(['validate', '--files', 'env.json'], tempDir);
 
-      assert.strictEqual(result.code, 0, `CLI should exit with 0, but got ${result.code}. stderr: ${result.stderr}`);
+      assert.strictEqual(
+        result.code,
+        0,
+        `CLI should exit with 0, but got ${result.code}. stderr: ${result.stderr}`
+      );
       assert.match(result.stdout, /Syntax check passed/i);
     });
 
@@ -95,10 +102,7 @@ describe('CLI', () => {
       const result = await runCLI(['validate', '--files', 'nonexistent.json'], tempDir);
 
       // Should either skip or error, but not crash
-      assert.ok(
-        result.code !== null,
-        'CLI should complete execution'
-      );
+      assert.ok(result.code !== null, 'CLI should complete execution');
     });
 
     it('should validate multiple files', async () => {
@@ -224,4 +228,3 @@ describe('CLI', () => {
     });
   });
 });
-

@@ -24,10 +24,10 @@ async function main() {
   // Create demo config file
   const demoConfig = {
     server: { port: 8080 },
-    database: { url: "postgres://user:pass@${DB_HOST:-localhost}:5432/db" },
+    database: { url: 'postgres://user:pass@${DB_HOST:-localhost}:5432/db' },
     features: { beta: true },
   };
-  
+
   // Ensure directory exists
   fs.mkdirSync(path.dirname(demoConfigPath), { recursive: true });
   fs.writeFileSync(demoConfigPath, JSON.stringify(demoConfig, null, 2));

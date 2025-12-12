@@ -23,7 +23,7 @@ const handle = watchConfig({
     console.log('✅ Configuration updated!');
     console.log('New config:', JSON.stringify(newConfig, null, 2));
     console.log('---\n');
-    
+
     // Here you would typically:
     // - Restart your HTTP server with new port
     // - Reconnect to database
@@ -43,4 +43,3 @@ process.on('SIGINT', async () => {
   await handle.dispose();
   process.exit(0);
 });
-

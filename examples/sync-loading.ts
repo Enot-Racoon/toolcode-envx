@@ -24,4 +24,3 @@ try {
   console.error('Configuration error:', error);
   process.exit(1);
 }
-

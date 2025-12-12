@@ -2,19 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { z } from 'zod';
-import dotenv from 'dotenv';
 import { EnvXOptions, ConfigError } from './types.js';
 import { parseFile } from './lib/parser.js';
 import { expandConfig } from './lib/expander.js';
 import { mergeConfigs, flattenToEnv, formatZodError } from './lib/utils.js';
 
-// Load .env files initially to ensure process.env is populated for expansion
-dotenv.config();
+// Note: dotenv.config() should be called by the user if they want to load .env files
+// We don't call it automatically to avoid conflicts with user's dotenv configuration
 
 /**
  * Core configuration loader class that handles loading, merging, expanding,
  * and validating configuration files.
- * 
+ *
  * @template T - The Zod schema type for type-safe configuration
  */
 export class ConfigCore<T extends z.ZodTypeAny> {
@@ -22,7 +21,7 @@ export class ConfigCore<T extends z.ZodTypeAny> {
 
   /**
    * Creates a new ConfigCore instance.
-   * 
+   *
    * @param options - Configuration options with schema and file settings
    */
   constructor(options: EnvXOptions<T>) {
@@ -37,7 +36,7 @@ export class ConfigCore<T extends z.ZodTypeAny> {
 
   /**
    * Loads configuration synchronously.
-   * 
+   *
    * @returns The validated configuration object
    * @throws {ConfigError} If validation fails or required files are missing
    */
@@ -48,7 +47,7 @@ export class ConfigCore<T extends z.ZodTypeAny> {
 
   /**
    * Loads configuration asynchronously.
-   * 
+   *
    * @returns Promise resolving to the validated configuration object
    * @throws {ConfigError} If validation fails or required files are missing
    */
@@ -94,10 +93,22 @@ export class ConfigCore<T extends z.ZodTypeAny> {
     const foundConfigs: Record<string, any>[] = [];
     let fileFound = false;
 
+    // Maximum file size: 10MB
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
     for (const file of this.options.files || []) {
       const filePath = path.resolve(process.cwd(), file);
       if (fs.existsSync(filePath)) {
         fileFound = true;
+
+        // Check file size before reading
+        const stats = fs.statSync(filePath);
+        if (stats.size > MAX_FILE_SIZE) {
+          throw new ConfigError(
+            `Configuration file ${file} is too large (${stats.size} bytes, max ${MAX_FILE_SIZE} bytes)`
+          );
+        }
+
         const content = fs.readFileSync(filePath, 'utf-8');
         foundConfigs.push(parseFile(filePath, content));
       }
@@ -116,14 +127,30 @@ export class ConfigCore<T extends z.ZodTypeAny> {
     const foundConfigs: Record<string, any>[] = [];
     let fileFound = false;
 
+    // Maximum file size: 10MB
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
     for (const file of this.options.files || []) {
       const filePath = path.resolve(process.cwd(), file);
       try {
         await fs.promises.access(filePath);
         fileFound = true;
+
+        // Check file size before reading
+        const stats = await fs.promises.stat(filePath);
+        if (stats.size > MAX_FILE_SIZE) {
+          throw new ConfigError(
+            `Configuration file ${file} is too large (${stats.size} bytes, max ${MAX_FILE_SIZE} bytes)`
+          );
+        }
+
         const content = await fs.promises.readFile(filePath, 'utf-8');
         foundConfigs.push(parseFile(filePath, content));
-      } catch (_e) {
+      } catch (err) {
+        // If it's our ConfigError, re-throw it
+        if (err instanceof ConfigError) {
+          throw err;
+        }
         // File doesn't exist, skip
       }
     }
@@ -136,11 +163,7 @@ export class ConfigCore<T extends z.ZodTypeAny> {
   }
 
   private mergeToProcessEnv(config: z.infer<T>) {
-    const flat = flattenToEnv(
-      config,
-      '',
-      this.options.processEnv?.stringifyObjects
-    );
+    const flat = flattenToEnv(config, '', this.options.processEnv?.stringifyObjects);
     for (const [key, value] of Object.entries(flat)) {
       if (process.env[key] === undefined) {
         process.env[key] = value;

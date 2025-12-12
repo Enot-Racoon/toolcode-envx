@@ -20,7 +20,9 @@ export function flattenToEnv(
 ): Record<string, string> {
   // Prevent infinite recursion
   if (depth > maxDepth) {
-    throw new Error(`Maximum flattening depth (${maxDepth}) exceeded. Possible circular reference.`);
+    throw new Error(
+      `Maximum flattening depth (${maxDepth}) exceeded. Possible circular reference.`
+    );
   }
 
   let result: Record<string, string> = {};
@@ -32,7 +34,8 @@ export function flattenToEnv(
       const nested = flattenToEnv(value, newKey, stringify, depth + 1, maxDepth);
       result = { ...result, ...nested };
     } else {
-      result[newKey] = stringify && typeof value !== 'string' ? JSON.stringify(value) : String(value);
+      result[newKey] =
+        stringify && typeof value !== 'string' ? JSON.stringify(value) : String(value);
     }
   }
 
@@ -42,10 +45,10 @@ export function flattenToEnv(
 /**
  * Deeply merges multiple configuration objects.
  * Later objects override earlier ones with deep merging behavior.
- * 
+ *
  * @param configs - Array of configuration objects to merge
  * @returns Single merged configuration object
- * 
+ *
  * @example
  * ```typescript
  * const merged = mergeConfigs([
@@ -63,10 +66,10 @@ export function mergeConfigs(configs: Record<string, any>[]): Record<string, any
 /**
  * Formats a Zod validation error into a human-readable string.
  * Shows all validation issues with their paths and error messages.
- * 
+ *
  * @param error - The ZodError to format
  * @returns Formatted error message string
- * 
+ *
  * @example
  * ```typescript
  * const result = schema.safeParse(data);
@@ -80,10 +83,12 @@ export function formatZodError(error: z.ZodError): string {
   if (error.issues.length === 0) return error.message;
 
   const header = 'Configuration Validation Failed:';
-  const issues = error.issues.map((issue) => {
-    const path = issue.path.join('.') || '<root>';
-    return `  ✖ ${path}: ${issue.message}`;
-  }).join('\n');
+  const issues = error.issues
+    .map((issue) => {
+      const path = issue.path.join('.') || '<root>';
+      return `  ✖ ${path}: ${issue.message}`;
+    })
+    .join('\n');
 
   return `${header}\n${issues}`;
 }
@@ -92,10 +97,10 @@ export function formatZodError(error: z.ZodError): string {
  * Redacts sensitive values in a configuration object by replacing them with a placeholder.
  * Keys containing 'pass', 'secret', 'token', 'key', or 'auth' (case-insensitive) are redacted.
  * Returns a new object without modifying the original.
- * 
+ *
  * @param obj - The object to redact secrets from
  * @returns New object with sensitive values redacted
- * 
+ *
  * @example
  * ```typescript
  * const config = { password: 'secret123', apiKey: 'key456', public: 'visible' };

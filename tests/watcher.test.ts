@@ -41,17 +41,17 @@ describe('watchConfig', () => {
       },
       onError: (err) => {
         assert.fail(`Unexpected error: ${err.message}`);
-      }
+      },
     });
 
     // Wait a bit for watcher to initialize
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     // Update the file
     fs.writeFileSync(filePath, JSON.stringify({ host: 'updated-host', port: 9090 }));
 
     // Wait for watcher to detect changes (awaitWriteFinish has 300ms threshold)
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     await handle.dispose();
 
@@ -80,15 +80,15 @@ describe('watchConfig', () => {
       onError: (err: Error) => {
         errorCount++;
         lastError = err;
-      }
+      },
     });
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     // Write invalid config (missing required field)
     fs.writeFileSync(filePath, JSON.stringify({ host: 'localhost' })); // Missing port
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     await handle.dispose();
 
@@ -118,20 +118,20 @@ describe('watchConfig', () => {
       },
       onError: (err) => {
         assert.fail(`Unexpected error: ${err.message}`);
-      }
+      },
     });
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     // Update first file
     fs.writeFileSync(file1, JSON.stringify({ host: 'updated-base', port: 1000 }));
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     // Update second file
     fs.writeFileSync(file2, JSON.stringify({ port: 3000 }));
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     await handle.dispose();
 
@@ -153,23 +153,23 @@ describe('watchConfig', () => {
       },
       onError: () => {
         assert.fail('Should not have errors');
-      }
+      },
     });
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     // Dispose
     await handle.dispose();
 
     // Wait a bit
-    await new Promise(resolve => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 200));
 
     const updateCountBefore = updateCount;
 
     // Try to update file after disposal
     fs.writeFileSync(filePath, JSON.stringify({ host: 'should-not-trigger', port: 8080 }));
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     // Should not receive new updates
     assert.strictEqual(updateCount, updateCountBefore, 'Should not receive updates after disposal');
@@ -179,10 +179,13 @@ describe('watchConfig', () => {
     const filePath = path.join(tempDir, 'env.expand.json');
     process.env.TEST_WATCH_VAR = 'initial-value';
 
-    fs.writeFileSync(filePath, JSON.stringify({
-      host: '${TEST_WATCH_VAR}',
-      port: 3000
-    }));
+    fs.writeFileSync(
+      filePath,
+      JSON.stringify({
+        host: '${TEST_WATCH_VAR}',
+        port: 3000,
+      })
+    );
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let lastConfig: any = null;
@@ -196,19 +199,22 @@ describe('watchConfig', () => {
       },
       onError: (err) => {
         assert.fail(`Unexpected error: ${err.message}`);
-      }
+      },
     });
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     // Update env var and file
     process.env.TEST_WATCH_VAR = 'updated-value';
-    fs.writeFileSync(filePath, JSON.stringify({
-      host: '${TEST_WATCH_VAR}',
-      port: 3000
-    }));
+    fs.writeFileSync(
+      filePath,
+      JSON.stringify({
+        host: '${TEST_WATCH_VAR}',
+        port: 3000,
+      })
+    );
 
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
 
     await handle.dispose();
 
@@ -220,4 +226,3 @@ describe('watchConfig', () => {
     delete process.env.TEST_WATCH_VAR;
   });
 });
-
