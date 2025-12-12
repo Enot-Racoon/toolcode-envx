@@ -57,7 +57,10 @@ export class ConfigCore<T extends z.ZodTypeAny> {
     return this.processConfigs(rawConfigs);
   }
 
-  private processConfigs(rawConfigs: Record<string, any>[]): z.infer<T> {
+  private processConfigs(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    rawConfigs: Record<string, any>[]
+  ): z.infer<T> {
     // 1. Deep Merge
     let merged = mergeConfigs(rawConfigs);
 
@@ -85,7 +88,9 @@ export class ConfigCore<T extends z.ZodTypeAny> {
     return validConfig;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private loadRawConfigsSync(): Record<string, any>[] {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const foundConfigs: Record<string, any>[] = [];
     let fileFound = false;
 
@@ -105,7 +110,9 @@ export class ConfigCore<T extends z.ZodTypeAny> {
     return foundConfigs;
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private async loadRawConfigsAsync(): Promise<Record<string, any>[]> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const foundConfigs: Record<string, any>[] = [];
     let fileFound = false;
 
@@ -116,7 +123,7 @@ export class ConfigCore<T extends z.ZodTypeAny> {
         fileFound = true;
         const content = await fs.promises.readFile(filePath, 'utf-8');
         foundConfigs.push(parseFile(filePath, content));
-      } catch (e) {
+      } catch (_e) {
         // File doesn't exist, skip
       }
     }
@@ -128,7 +135,7 @@ export class ConfigCore<T extends z.ZodTypeAny> {
     return foundConfigs;
   }
 
-  private mergeToProcessEnv(config: any) {
+  private mergeToProcessEnv(config: z.infer<T>) {
     const flat = flattenToEnv(
       config,
       '',

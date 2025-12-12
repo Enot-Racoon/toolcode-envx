@@ -16,12 +16,12 @@ import { ConfigError } from '../types.js';
 function resolveSafePath(filePath: string, baseDir: string): string {
   const resolved = path.resolve(baseDir, filePath);
   const normalized = path.normalize(resolved);
-  
+
   // Ensure the resolved path is within the base directory
   if (!normalized.startsWith(path.normalize(baseDir))) {
     throw new ConfigError(`Path traversal detected: ${filePath} resolves outside base directory`);
   }
-  
+
   return normalized;
 }
 
@@ -62,6 +62,7 @@ program
           } else {
             console.log(colors.yellow(`Skipped ${file} (not found)`));
           }
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } catch (err: any) {
           console.error(colors.red(`Error with file ${file}: ${err.message}`));
           process.exit(1);
@@ -74,9 +75,10 @@ program
       }
 
       console.log(colors.green('✔ Syntax check passed. (JSON/YAML valid)'));
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(colors.red('✖ Parsing error:'));
-      console.error(e.message);
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      console.error(errorMessage);
       process.exit(1);
     }
   });
@@ -98,8 +100,9 @@ program
             const content = fs.readFileSync(filePath, 'utf-8');
             configs.push(parseFile(filePath, content));
           }
-        } catch (err: any) {
-          console.error(colors.red(`Error with file ${file}: ${err.message}`));
+        } catch (err: unknown) {
+          const errorMessage = err instanceof Error ? err.message : String(err);
+          console.error(colors.red(`Error with file ${file}: ${errorMessage}`));
           process.exit(1);
         }
       }
@@ -122,8 +125,9 @@ program
       } else {
         console.log(JSON.stringify(configToPrint, null, 2));
       }
-    } catch (e: any) {
-      console.error(colors.red(e.message));
+    } catch (e: unknown) {
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      console.error(colors.red(errorMessage));
       process.exit(1);
     }
   });

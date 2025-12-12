@@ -5,11 +5,14 @@
  * @param depth Current recursion depth (for safety)
  * @param maxDepth Maximum recursion depth (default: 100)
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function expandConfig(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   obj: any,
   env: Record<string, string | undefined> = process.env,
   depth = 0,
   maxDepth = 100
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): any {
   // Prevent infinite recursion
   if (depth > maxDepth) {
@@ -25,6 +28,7 @@ export function expandConfig(
   }
 
   if (obj !== null && typeof obj === 'object') {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const result: any = {};
     for (const key in obj) {
       if (Object.prototype.hasOwnProperty.call(obj, key)) {

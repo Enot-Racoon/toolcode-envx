@@ -40,15 +40,15 @@
     "schema",
     "validation"
   ],
-  "author": "",
+  "author": "Drunk Racoon",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/envx.git"
+    "url": "https://github.com/enot-racoon/envx.git"
   },
-  "homepage": "https://github.com/yourusername/envx#readme",
+  "homepage": "https://github.com/enot-racoon/envx#readme",
   "bugs": {
-    "url": "https://github.com/yourusername/envx/issues"
+    "url": "https://github.com/enot-racoon/envx/issues"
   },
   "engines": {
     "node": ">=18.0.0"

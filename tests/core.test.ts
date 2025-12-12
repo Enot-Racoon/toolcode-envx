@@ -17,7 +17,7 @@ const ConfigSchema = z.object({
 
 describe('ConfigCore', () => {
   let tempDir: string;
-  
+
   before(() => {
     // Create a unique temporary directory for this test suite
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'envx-test-'));
@@ -31,7 +31,7 @@ describe('ConfigCore', () => {
   it('should load a simple JSON config', async () => {
     const filePath = path.join(tempDir, 'env.json');
     fs.writeFileSync(filePath, JSON.stringify({ host: 'localhost', port: 8080 }));
-    
+
     const config = await loadConfig({
       schema: ConfigSchema,
       files: [filePath]
@@ -62,10 +62,10 @@ describe('ConfigCore', () => {
   it('should expand environment variables', async () => {
     const filePath = path.join(tempDir, 'env.expanded.json');
     process.env.TEST_HOST_VAL = 'env-host-value';
-    
-    fs.writeFileSync(filePath, JSON.stringify({ 
-      host: '${TEST_HOST_VAL}', 
-      port: 3000 
+
+    fs.writeFileSync(filePath, JSON.stringify({
+      host: '${TEST_HOST_VAL}',
+      port: 3000
     }));
 
     const config = await loadConfig({
@@ -80,10 +80,10 @@ describe('ConfigCore', () => {
 
   it('should use default values in expansion', async () => {
     const filePath = path.join(tempDir, 'env.defaults.json');
-    
-    fs.writeFileSync(filePath, JSON.stringify({ 
-      host: '${NON_EXISTENT_VAR:-default-host}', 
-      port: 4000 
+
+    fs.writeFileSync(filePath, JSON.stringify({
+      host: '${NON_EXISTENT_VAR:-default-host}',
+      port: 4000
     }));
 
     const config = await loadConfig({
@@ -123,6 +123,7 @@ features:
         schema: ConfigSchema,
         files: [filePath]
       });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }, (err: any) => {
       assert.match(err.message, /Configuration Validation Failed/);
       assert.match(err.message, /port: Required/);
@@ -132,13 +133,14 @@ features:
 
   it('should throw if required files are missing', async () => {
     const missingPath = path.join(tempDir, 'does-not-exist.json');
-    
+
     await assert.rejects(async () => {
       await loadConfig({
         schema: ConfigSchema,
         files: [missingPath],
         required: true
       });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }, (err: any) => {
       assert.match(err.message, /No configuration files found/);
       return true;
@@ -148,7 +150,7 @@ features:
 
 describe('ConfigCore Sync', () => {
   let tempDir: string;
-  
+
   before(() => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'envx-test-sync-'));
   });
@@ -160,7 +162,7 @@ describe('ConfigCore Sync', () => {
   it('should load a simple JSON config synchronously', () => {
     const filePath = path.join(tempDir, 'env.json');
     fs.writeFileSync(filePath, JSON.stringify({ host: 'localhost', port: 8080 }));
-    
+
     const config = loadConfigSync({
       schema: ConfigSchema,
       files: [filePath]
@@ -191,10 +193,10 @@ describe('ConfigCore Sync', () => {
   it('should expand environment variables synchronously', () => {
     const filePath = path.join(tempDir, 'env.expanded.json');
     process.env.TEST_HOST_VAL_SYNC = 'env-host-value-sync';
-    
-    fs.writeFileSync(filePath, JSON.stringify({ 
-      host: '${TEST_HOST_VAL_SYNC}', 
-      port: 3000 
+
+    fs.writeFileSync(filePath, JSON.stringify({
+      host: '${TEST_HOST_VAL_SYNC}',
+      port: 3000
     }));
 
     const config = loadConfigSync({
@@ -209,10 +211,10 @@ describe('ConfigCore Sync', () => {
 
   it('should use default values in expansion synchronously', () => {
     const filePath = path.join(tempDir, 'env.defaults.json');
-    
-    fs.writeFileSync(filePath, JSON.stringify({ 
-      host: '${NON_EXISTENT_VAR_SYNC:-default-host-sync}', 
-      port: 4000 
+
+    fs.writeFileSync(filePath, JSON.stringify({
+      host: '${NON_EXISTENT_VAR_SYNC:-default-host-sync}',
+      port: 4000
     }));
 
     const config = loadConfigSync({
@@ -252,6 +254,7 @@ features:
         schema: ConfigSchema,
         files: [filePath]
       });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }, (err: any) => {
       assert.match(err.message, /Configuration Validation Failed/);
       assert.match(err.message, /port: Required/);
@@ -261,13 +264,14 @@ features:
 
   it('should throw if required files are missing synchronously', () => {
     const missingPath = path.join(tempDir, 'does-not-exist.json');
-    
+
     assert.throws(() => {
       loadConfigSync({
         schema: ConfigSchema,
         files: [missingPath],
         required: true
       });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }, (err: any) => {
       assert.match(err.message, /No configuration files found/);
       return true;
@@ -276,7 +280,7 @@ features:
 
   it('should support processEnv option synchronously', () => {
     const filePath = path.join(tempDir, 'env.processenv.json');
-    fs.writeFileSync(filePath, JSON.stringify({ 
+    fs.writeFileSync(filePath, JSON.stringify({
       server: { port: 9999 },
       host: 'test-host'
     }));

@@ -11,6 +11,7 @@ import { z } from 'zod';
  * @param maxDepth Maximum recursion depth (default: 50)
  */
 export function flattenToEnv(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   obj: Record<string, any>,
   prefix = '',
   stringify = true,
@@ -54,6 +55,7 @@ export function flattenToEnv(
  * // Result: { server: { port: 3000, host: 'localhost' } }
  * ```
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function mergeConfigs(configs: Record<string, any>[]): Record<string, any> {
   return deepmerge.all(configs);
 }
@@ -101,6 +103,7 @@ export function formatZodError(error: z.ZodError): string {
  * // Result: { password: '***** (redacted)', apiKey: '***** (redacted)', public: 'visible' }
  * ```
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function redactSecrets(obj: any): any {
   if (typeof obj !== 'object' || obj === null) {
     return obj;
@@ -110,6 +113,7 @@ export function redactSecrets(obj: any): any {
     return obj.map(redactSecrets);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const newObj: Record<string, any> = {};
   const secretRegex = /pass|secret|token|key|auth/i;
 
@@ -123,5 +127,6 @@ export function redactSecrets(obj: any): any {
       }
     }
   }
-  return newObj;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return newObj as any;
 }

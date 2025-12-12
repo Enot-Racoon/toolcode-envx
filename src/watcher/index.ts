@@ -32,8 +32,8 @@ export function watchConfig<T extends z.ZodTypeAny>(
     }
   });
 
-  watcher.on('all', async (event, filePath) => {
-    // console.log(colors.dim(`[envx] Config change detected: ${event} ${path.basename(filePath)}`));
+  watcher.on('all', async (_event, _filePath) => {
+    // console.log(colors.dim(`[envx] Config change detected: ${_event} ${path.basename(_filePath)}`));
     
     try {
       // Reload logic is essentially re-running the core load

@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import toml from '@iarna/toml';
@@ -19,6 +18,7 @@ import { ConfigError } from '../types.js';
  * const config = parseFile('config.yaml', content);
  * ```
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function parseFile(filePath: string, content: string): Record<string, any> {
   const ext = path.extname(filePath).toLowerCase();
 
@@ -28,6 +28,7 @@ export function parseFile(filePath: string, content: string): Record<string, any
         return JSON.parse(content);
       case '.yaml':
       case '.yml':
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return yaml.load(content) as Record<string, any> || {};
       case '.toml':
         return toml.parse(content);
@@ -43,7 +44,8 @@ export function parseFile(filePath: string, content: string): Record<string, any
           throw new ConfigError(`Unsupported file extension: ${ext}`);
         }
     }
-  } catch (err: any) {
-    throw new ConfigError(`Failed to parse ${filePath}: ${err.message}`, err);
+  } catch (err: unknown) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    throw new ConfigError(`Failed to parse ${filePath}: ${errorMessage}`, err);
   }
 }

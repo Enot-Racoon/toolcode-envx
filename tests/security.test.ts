@@ -23,6 +23,7 @@ describe('Security', () => {
     });
 
     it('should prevent circular reference infinite recursion', () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const circular: any = { a: 1 };
       circular.b = circular;
 
@@ -34,7 +35,7 @@ describe('Security', () => {
 
     it('should only expand variables with valid names (alphanumeric and underscore)', () => {
       process.env.VALID_VAR = 'expanded';
-      
+
       const result = expandConfig({
         valid: '${VALID_VAR}',
         // These won't match the regex pattern, so they stay as-is
@@ -68,6 +69,7 @@ describe('Security', () => {
 
   describe('flattenToEnv', () => {
     it('should prevent circular reference infinite recursion', () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const circular: any = { a: 1 };
       circular.b = circular;
 

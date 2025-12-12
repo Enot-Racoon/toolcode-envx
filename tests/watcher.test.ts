@@ -14,7 +14,7 @@ const ConfigSchema = z.object({
 
 describe('watchConfig', () => {
   let tempDir: string;
-  
+
   before(() => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'envx-test-watch-'));
   });
@@ -29,6 +29,7 @@ describe('watchConfig', () => {
     fs.writeFileSync(filePath, JSON.stringify({ host: 'localhost', port: 8080 }));
 
     let updateCount = 0;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let lastConfig: any = null;
 
     const handle = watchConfig({
@@ -93,7 +94,7 @@ describe('watchConfig', () => {
 
     assert.ok(errorCount >= 1, 'onError should have been called');
     assert.notStrictEqual(lastError, null, 'Error should have been captured');
-    if(!lastError) {
+    if (!lastError) {
       assert.fail('Error should have been captured');
     }
     const error = lastError as Error;
@@ -177,12 +178,13 @@ describe('watchConfig', () => {
   it('should expand environment variables on hot reload', async () => {
     const filePath = path.join(tempDir, 'env.expand.json');
     process.env.TEST_WATCH_VAR = 'initial-value';
-    
-    fs.writeFileSync(filePath, JSON.stringify({ 
-      host: '${TEST_WATCH_VAR}', 
-      port: 3000 
+
+    fs.writeFileSync(filePath, JSON.stringify({
+      host: '${TEST_WATCH_VAR}',
+      port: 3000
     }));
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let lastConfig: any = null;
 
     const handle = watchConfig({
@@ -201,9 +203,9 @@ describe('watchConfig', () => {
 
     // Update env var and file
     process.env.TEST_WATCH_VAR = 'updated-value';
-    fs.writeFileSync(filePath, JSON.stringify({ 
-      host: '${TEST_WATCH_VAR}', 
-      port: 3000 
+    fs.writeFileSync(filePath, JSON.stringify({
+      host: '${TEST_WATCH_VAR}',
+      port: 3000
     }));
 
     await new Promise(resolve => setTimeout(resolve, 500));
