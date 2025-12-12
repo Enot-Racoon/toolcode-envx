@@ -36,5 +36,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CLI Tools**: Command-line tools for validation and debugging
 - **Security**: Built-in protections against common security vulnerabilities
 
-[0.1.0]: https://github.com/yourusername/envx/releases/tag/v0.1.0
+[0.1.0]: https://github.com/Enot-Racoon/envx/releases/tag/v0.1.0
 

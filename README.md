@@ -385,7 +385,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ```bash
 # Clone the repository
-git clone https://github.com/enot-racoon/envx.git
+git clone https://github.com/Enot-Racoon/envx.git
 cd envx
 
 # Install dependencies
