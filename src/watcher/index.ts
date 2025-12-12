@@ -6,6 +6,14 @@ import { WatchOptions, WatchHandle } from '../types.js';
 import { ConfigCore } from '../core.js';
 import colors from 'picocolors';
 
+/**
+ * Internal implementation of watchConfig.
+ * Sets up a file watcher using chokidar and handles configuration reloads.
+ * 
+ * @template T - The Zod schema type
+ * @param options - Watch options with callbacks
+ * @returns Handle to control the watcher
+ */
 export function watchConfig<T extends z.ZodTypeAny>(
   options: WatchOptions<T>
 ): WatchHandle {

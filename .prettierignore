@@ -1,0 +1,9 @@
+node_modules
+dist
+*.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+coverage
+.DS_Store
+

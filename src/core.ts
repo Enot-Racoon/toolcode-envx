@@ -11,9 +11,20 @@ import { mergeConfigs, flattenToEnv, formatZodError } from './lib/utils.js';
 // Load .env files initially to ensure process.env is populated for expansion
 dotenv.config();
 
+/**
+ * Core configuration loader class that handles loading, merging, expanding,
+ * and validating configuration files.
+ * 
+ * @template T - The Zod schema type for type-safe configuration
+ */
 export class ConfigCore<T extends z.ZodTypeAny> {
   private options: EnvXOptions<T>;
 
+  /**
+   * Creates a new ConfigCore instance.
+   * 
+   * @param options - Configuration options with schema and file settings
+   */
   constructor(options: EnvXOptions<T>) {
     this.options = {
       files: ['env.json', 'env.yaml', 'env.yml', 'env.toml'],
@@ -24,11 +35,23 @@ export class ConfigCore<T extends z.ZodTypeAny> {
     };
   }
 
+  /**
+   * Loads configuration synchronously.
+   * 
+   * @returns The validated configuration object
+   * @throws {ConfigError} If validation fails or required files are missing
+   */
   public loadSync(): z.infer<T> {
     const rawConfigs = this.loadRawConfigsSync();
     return this.processConfigs(rawConfigs);
   }
 
+  /**
+   * Loads configuration asynchronously.
+   * 
+   * @returns Promise resolving to the validated configuration object
+   * @throws {ConfigError} If validation fails or required files are missing
+   */
   public async load(): Promise<z.infer<T>> {
     const rawConfigs = await this.loadRawConfigsAsync();
     return this.processConfigs(rawConfigs);

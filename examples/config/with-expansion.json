@@ -1,0 +1,14 @@
+{
+  "database": {
+    "host": "${DB_HOST}",
+    "port": 5432,
+    "name": "${DB_NAME:-mydb}",
+    "user": "${DB_USER:-postgres}",
+    "password": "${DB_PASSWORD}"
+  },
+  "api": {
+    "url": "https://api.example.com",
+    "key": "${API_KEY}"
+  }
+}
+

@@ -4,6 +4,21 @@ import yaml from 'js-yaml';
 import toml from '@iarna/toml';
 import { ConfigError } from '../types.js';
 
+/**
+ * Parses a configuration file based on its extension.
+ * Supports JSON, YAML (.yaml, .yml), and TOML formats.
+ * 
+ * @param filePath - The path to the configuration file (used to determine format)
+ * @param content - The raw file content as a string
+ * @returns Parsed configuration object
+ * @throws {ConfigError} If the file format is unsupported or parsing fails
+ * 
+ * @example
+ * ```typescript
+ * const content = fs.readFileSync('config.yaml', 'utf-8');
+ * const config = parseFile('config.yaml', content);
+ * ```
+ */
 export function parseFile(filePath: string, content: string): Record<string, any> {
   const ext = path.extname(filePath).toLowerCase();
 

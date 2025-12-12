@@ -8,6 +8,22 @@ import colors from 'picocolors';
 import { parseFile } from '../lib/parser.js';
 import { mergeConfigs, redactSecrets, flattenToEnv } from '../lib/utils.js';
 import { expandConfig } from '../lib/expander.js';
+import { ConfigError } from '../types.js';
+
+/**
+ * Validates and resolves file path to prevent directory traversal attacks
+ */
+function resolveSafePath(filePath: string, baseDir: string): string {
+  const resolved = path.resolve(baseDir, filePath);
+  const normalized = path.normalize(resolved);
+  
+  // Ensure the resolved path is within the base directory
+  if (!normalized.startsWith(path.normalize(baseDir))) {
+    throw new ConfigError(`Path traversal detected: ${filePath} resolves outside base directory`);
+  }
+  
+  return normalized;
+}
 
 // We can't strictly validate with Zod in the generic CLI without requiring the user's compiled schema.
 // So the CLI focuses on: Parsing check, Merge check, Expansion check.
@@ -15,7 +31,8 @@ import { expandConfig } from '../lib/expander.js';
 // Read version from package.json
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const packageJsonPath = path.resolve(__dirname, '../../package.json');
+// In dist, we're at dist/src/cli/index.js, so go up 3 levels to get to root
+const packageJsonPath = path.resolve(__dirname, '../../../package.json');
 const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
 const version = packageJson.version || '0.0.0';
 
@@ -34,14 +51,20 @@ program
     console.log(colors.cyan('Validating configuration...'));
     try {
       const configs = [];
+      const cwd = process.cwd();
       for (const file of options.files) {
-        const filePath = path.resolve(process.cwd(), file);
-        if (fs.existsSync(filePath)) {
-          console.log(`Loading ${colors.green(file)}...`);
-          const content = fs.readFileSync(filePath, 'utf-8');
-          configs.push(parseFile(filePath, content));
-        } else {
-          console.log(colors.yellow(`Skipped ${file} (not found)`));
+        try {
+          const filePath = resolveSafePath(file, cwd);
+          if (fs.existsSync(filePath)) {
+            console.log(`Loading ${colors.green(file)}...`);
+            const content = fs.readFileSync(filePath, 'utf-8');
+            configs.push(parseFile(filePath, content));
+          } else {
+            console.log(colors.yellow(`Skipped ${file} (not found)`));
+          }
+        } catch (err: any) {
+          console.error(colors.red(`Error with file ${file}: ${err.message}`));
+          process.exit(1);
         }
       }
 
@@ -67,11 +90,17 @@ program
   .action((options) => {
     try {
       const configs = [];
+      const cwd = process.cwd();
       for (const file of options.files) {
-        const filePath = path.resolve(process.cwd(), file);
-        if (fs.existsSync(filePath)) {
-          const content = fs.readFileSync(filePath, 'utf-8');
-          configs.push(parseFile(filePath, content));
+        try {
+          const filePath = resolveSafePath(file, cwd);
+          if (fs.existsSync(filePath)) {
+            const content = fs.readFileSync(filePath, 'utf-8');
+            configs.push(parseFile(filePath, content));
+          }
+        } catch (err: any) {
+          console.error(colors.red(`Error with file ${file}: ${err.message}`));
+          process.exit(1);
         }
       }
 

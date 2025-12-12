@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Linting and formatting
+.eslintcache
+.prettiercache
