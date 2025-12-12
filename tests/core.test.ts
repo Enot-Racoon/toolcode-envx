@@ -153,8 +153,8 @@ beta = true
           schema: ConfigSchema,
           files: [filePath],
         });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (err: any) => {
         assert.match(err.message, /Configuration Validation Failed/);
         assert.match(err.message, /port: Required/);
@@ -173,8 +173,8 @@ beta = true
           files: [missingPath],
           required: true,
         });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (err: any) => {
         assert.match(err.message, /No configuration files found/);
         return true;
@@ -317,8 +317,8 @@ beta = true
           schema: ConfigSchema,
           files: [filePath],
         });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (err: any) => {
         assert.match(err.message, /Configuration Validation Failed/);
         assert.match(err.message, /port: Required/);
@@ -337,8 +337,8 @@ beta = true
           files: [missingPath],
           required: true,
         });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (err: any) => {
         assert.match(err.message, /No configuration files found/);
         return true;
