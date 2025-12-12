@@ -1,0 +1,32 @@
+# Source files
+src/
+tests/
+examples/
+
+# Development files
+*.ts
+!*.d.ts
+tsconfig.json
+
+# Build artifacts that shouldn't be published
+*.local
+*.log
+
+# Development tools
+.vscode/
+.idea/
+.DS_Store
+
+# CI/CD
+.github/
+
+# Lock files
+bun.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Git
+.git/
+.gitignore
+

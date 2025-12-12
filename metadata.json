@@ -1,5 +1,0 @@
-{
-  "name": "envx",
-  "description": "A modern, type-safe Node.js configuration library powered by Zod with support for hot-reloading, deep merging, and environment variable expansion.",
-  "requestFramePermissions": []
-}

@@ -3,6 +3,7 @@ import { Command } from 'commander';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 import colors from 'picocolors';
 import { parseFile } from '../lib/parser.js';
 import { mergeConfigs, redactSecrets, flattenToEnv } from '../lib/utils.js';
@@ -11,12 +12,19 @@ import { expandConfig } from '../lib/expander.js';
 // We can't strictly validate with Zod in the generic CLI without requiring the user's compiled schema.
 // So the CLI focuses on: Parsing check, Merge check, Expansion check.
 
+// Read version from package.json
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const packageJsonPath = path.resolve(__dirname, '../../package.json');
+const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
+const version = packageJson.version || '0.0.0';
+
 const program = new Command();
 
 program
   .name('envx')
   .description('CLI tool for envx configuration management')
-  .version('1.0.0');
+  .version(version);
 
 program
   .command('validate')
