@@ -1,6 +1,6 @@
 {
   "name": "@toolcode/envx",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Type-safe config loader with Zod, hot-reload and deep-merge",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
