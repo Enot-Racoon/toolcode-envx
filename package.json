@@ -23,7 +23,7 @@
     "CHANGELOG.md"
   ],
   "bin": {
-    "envx": "./dist/src/cli/index.js"
+    "envx": "dist/src/cli/index.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -55,7 +55,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Enot-Racoon/toolcode-envx.git"
+    "url": "git+https://github.com/Enot-Racoon/toolcode-envx.git"
   },
   "homepage": "https://github.com/Enot-Racoon/toolcode-envx#readme",
   "bugs": {
