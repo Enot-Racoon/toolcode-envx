@@ -1,7 +1,9 @@
-import { z } from 'zod';
-import { loadConfig, watchConfig } from '../src/index.js';
 import fs from 'fs';
+import { z } from 'zod';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+import { loadConfig, watchConfig } from '../src/index.js';
 
 // Define your schema
 const ConfigSchema = z.object({
@@ -18,8 +20,10 @@ const ConfigSchema = z.object({
   }),
 });
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 async function main() {
-  const demoConfigPath = path.join(process.cwd(), 'examples/config/demo.json');
+  const demoConfigPath = path.join(__dirname, 'demo.json');
 
   // Create demo config file
   const demoConfig = {
